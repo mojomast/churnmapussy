@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "churnmap"
+version = "0.1.0"
+description = "Code change impact territory map tool"
+requires-python = ">=3.9"
+dependencies = [
+  "rich>=13.0",
+  "networkx>=3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0",
+  "pytest-cov",
+]
+
+[project.scripts]
+churnmap = "churnmap.cli:main"
+
+[tool.setuptools]
+packages = ["churnmap", "churnmap.render"]
