@@ -10,6 +10,31 @@ except ModuleNotFoundError:  # pragma: no cover
 from .models import Alliance
 
 
+def _common_prefix(paths: list[list[str]]) -> list[str]:
+    if not paths:
+        return []
+    prefix = paths[0]
+    for parts in paths[1:]:
+        next_prefix: list[str] = []
+        for left, right in zip(prefix, parts):
+            if left != right:
+                break
+            next_prefix.append(left)
+        prefix = next_prefix
+        if not prefix:
+            break
+    return prefix
+
+
+def _alliance_name(territories: list[str]) -> str:
+    if not territories:
+        return "Alliance"
+    prefix = _common_prefix([territory.split("/") for territory in territories])
+    if prefix:
+        return "/".join(prefix)
+    return " + ".join(territories[:3])
+
+
 def detect_communities(matrix: dict[tuple[str, str], int]) -> list[Alliance]:
     if nx is None:
         communities = _connected_components(matrix)
@@ -46,7 +71,7 @@ def detect_communities(matrix: dict[tuple[str, str], int]) -> list[Alliance]:
                 internal_weights.append(weight_lookup.get((left, right), 0))
         cohesion = sum(internal_weights) / max(1, len(internal_weights))
         alliances.append(
-            Alliance(index, f"Alliance {index + 1}", territories, cohesion)
+            Alliance(index, _alliance_name(territories), territories, cohesion)
         )
     return alliances
 

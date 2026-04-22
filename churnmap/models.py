@@ -18,7 +18,7 @@ class Territory:
     change_count: int
     heat: float
     position: tuple[float, float]
-    alliance_id: int | None
+    alliance_id: int | None = None
     files: list[str] = field(default_factory=list)
 
 

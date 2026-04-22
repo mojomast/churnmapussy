@@ -9,11 +9,13 @@ from .config import DEFAULT_CONFIG
 from .git_parser import parse_git_log
 from .layout import compute_layout
 from .render import render_ascii, render_svg
+from . import __version__
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="churnmap")
     parser.add_argument("repo", nargs="?", default=".")
+    parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--since")
     parser.add_argument("--until")
     parser.add_argument(
@@ -28,8 +30,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--show-alliances", action="store_true")
     parser.add_argument("--show-borders", action="store_true")
-    parser.add_argument("--include")
-    parser.add_argument("--exclude")
+    parser.add_argument("--include", action="append")
+    parser.add_argument("--exclude", action="append")
     return parser
 
 
@@ -37,15 +39,26 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    commits = parse_git_log(
-        args.repo,
-        since=args.since,
-        until=args.until,
-        max_commits=args.max_commits,
-        skip_merge_commits=DEFAULT_CONFIG["skip_merge_commits"],
-        include=args.include,
-        exclude=args.exclude,
-    )
+    exclude_patterns = list(DEFAULT_CONFIG["exclude"])
+    if args.exclude:
+        exclude_patterns.extend(args.exclude)
+
+    try:
+        commits = parse_git_log(
+            args.repo,
+            since=args.since,
+            until=args.until,
+            max_commits=args.max_commits,
+            skip_merge_commits=DEFAULT_CONFIG["skip_merge_commits"],
+            include=args.include,
+            exclude=exclude_patterns,
+        )
+    except Exception as exc:
+        print(
+            f"churnmap: failed to read git history for {args.repo}: {exc}",
+            file=sys.stderr,
+        )
+        return 1
     territory_map = build_territory_map(
         commits,
         repo_path=args.repo,

@@ -7,6 +7,14 @@ DEFAULT_CONFIG = {
     "layout_iterations": 100,
     "format": "ascii",
     "include": None,
-    "exclude": None,
+    "exclude": [
+        ".venv/**",
+        "__pycache__/**",
+        "*.egg-info/**",
+        ".git/**",
+        "node_modules/**",
+        ".pytest_cache/**",
+        "*.pyc",
+    ],
     "skip_merge_commits": True,
 }
